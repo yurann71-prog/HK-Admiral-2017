@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ХК Адмирал 2017 — Турниры</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #283548;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --accent: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 30px; }
+  .header { background: #0b1120; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+  .header-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .badge-club { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  .btn:active { opacity: 0.8; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .t-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .t-tab { flex: 1; text-align: center; padding: 10px; background: var(--card); border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+  .t-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .t-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer; transition: 0.15s; }
+  .t-card:active { background: var(--card-hover); }
+  .t-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .t-name { font-size: 17px; font-weight: 700; }
+  .t-meta { font-size: 13px; color: var(--muted); }
+
+  .back-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+  .nav-tabs { display: flex; background: var(--card); padding: 4px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+  .nav-tab { flex: 1; text-align: center; padding: 9px; border-radius: 7px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .nav-tab.active { background: var(--primary); color: #fff; }
+
+  .table-wrap { overflow-x: auto; background: var(--card); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+  th { background: #162032; color: var(--muted); font-weight: 600; padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--border); }
+  th.left, td.left { text-align: left; padding-left: 10px; position: sticky; left: 0; background: var(--card); z-index: 2; }
+  th.left { background: #162032; }
+  td { padding: 9px 6px; text-align: center; border-bottom: 1px solid #263349; }
+  tr:last-child td { border-bottom: none; }
+  .team-link { color: #60a5fa; font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(96,165,250,0.4); }
+  .pts-cell { font-weight: 800; color: var(--accent); font-size: 13px; }
+
+  .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  select { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 13px; flex: 1; min-width: 140px; }
+  .day-header { font-size: 13px; font-weight: 700; color: var(--accent); margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .match-card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-bottom: 9px; }
+  .match-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .field-badge { background: #0f172a; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+  .match-teams { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .m-team { flex: 1; font-size: 14px; font-weight: 600; }
+  .m-team.right { text-align: right; }
+  .m-score { background: #0f172a; padding: 5px 10px; border-radius: 8px; font-weight: 800; font-size: 15px; min-width: 68px; text-align: center; border: 1px solid var(--border); }
+  .m-score.done { color: var(--success); border-color: rgba(16,185,129,0.4); }
+  .m-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; align-items: center; border-top: 1px solid #263349; padding-top: 8px; margin-top: 4px; }
+
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 440px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="number"], input[type="password"], textarea { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 9px 10px; border-radius: 8px; font-size: 14px; }
+  .score-inputs { display: flex; gap: 10px; align-items: center; }
+  .video-frame { width: 100%; aspect-ratio: 16/9; border: none; border-radius: 8px; background: #000; margin-bottom: 10px; }
+  .preview-img { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">🏒 ХК Адмирал <span class="badge-club">2017</span></div>
+  <button class="btn btn-sm" id="adminBtn" onclick="handleAdminAuth()">🔐 Админ</button>
+</div>
+
+<div class="container">
+  <div id="screenSelect" class="screen active">
+    <h2 style="font-size: 18px; margin-bottom: 12px;">Выберите турнир</h2>
+    <div class="t-tabs">
+      <div class="t-tab active" id="tabActiveT" onclick="switchTList('active')">Текущие</div>
+      <div class="t-tab" id="tabArchiveT" onclick="switchTList('archive')">Архив</div>
+    </div>
+    <div id="tournamentList"></div>
+    <div id="adminCreateBox" style="display:none; margin-top: 14px;">
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="openNewTournamentModal()">➕ Создать новый турнир</button>
+    </div>
+  </div>
+
+  <div id="screenTournament" class="screen">
+    <div class="back-bar">
+      <button class="btn btn-sm" onclick="goHome()">← Все турниры</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="btn btn-sm" id="posterBtn" style="display:none;" onclick="openPosterModal()">🖼️ Афиша</button>
+        <div id="currentTName" style="font-weight: 700; font-size: 14px; text-align:right;"></div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <div class="nav-tab active" id="navTable" onclick="switchInnerTab('table')">📊 Таблица</div>
+      <div class="nav-tab" id="navSchedule" onclick="switchInnerTab('schedule')">📅 Расписание</div>
+    </div>
+
+    <div id="viewTable">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="left">Команда</th>
+              <th>И</th>
+              <th>В</th>
+              <th>ВО</th>
+              <th>ВБ</th>
+              <th>ПБ</th>
+              <th>ПО</th>
+              <th>П</th>
+              <th>Шайбы</th>
+              <th>+/-</th>
+              <th>О</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+      </div>
+      <div style="font-size: 11px; color: var(--muted); margin-bottom: 10px;">💡 Нажмите на название команды, чтобы открыть её расписание</div>
+      <button class="btn" style="width:100%; justify-content:center;" onclick="copyTableText()">📋 Скопировать таблицу текстом</button>
+    </div>
+
+    <div id="viewSchedule" style="display:none;">
+      <div class="filters">
+        <select id="filterDay" onchange="renderSchedule()">
+          <option value="all">Все дни</option>
+        </select>
+        <select id="filterTeam" onchange="renderSchedule()">
+          <option value="all">Все команды</option>
+        </select>
+      </div>
+      <div id="scheduleList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА ВХОДА АДМИНА -->
+<div class="modal" id="pinModal">
+  <div class="modal-box">
+    <div class="modal-title"><span>Вход администратора</span><span style="cursor:pointer;" onclick="closeModal('pinModal')">✕</span></div>
+    <div class="form-group">
+      <label>Введите ПИН-код</label>
+      <input type="password" id="pinInput" placeholder="•••••" inputmode="numeric">
+    </div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="checkPin()">Войти</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ МАТЧА -->
+<div class="modal" id="editMatchModal">
+  <div class="modal-box">
+    <div class="modal-title"><span id="editMatchTitle">Матч</span><span style="cursor:pointer;" onclick="closeModal('editMatchModal')">✕</span></div>
+    <div class="form-group">
+      <label>Счёт (Хозяева : Гости)</label>
+      <div class="score-inputs">
+        <input type="number" id="editScoreA" min="0" placeholder="0">
+        <span>:</span>
+        <input type="number" id="editScoreB" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Статус и завершение игры</label>
+      <select id="editOutcome" style="width:100%;">
+        <option value="none">Не сыгран</option>
+        <option value="reg">Основное время (В / П)</option>
+        <option value="ot">Овертайм (ВО / ПО)</option>
+        <option value="so">Буллиты (ВБ / ПБ)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Ссылка на прямой эфир (VK, YouTube, Rutube)</label>
+      <input type="text" id="editLiveUrl" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>Ссылка на запись игры</label>
+      <input type="text" id="editReplayUrl" placeholder="https://...">
+    </div>
+    <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="saveMatchEdit()">💾 Сохранить изменения</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА ВИДЕО -->
+<div class="modal" id="videoModal">
+  <div class="modal-box" style="max-width: 560px;">
+    <div class="modal-title"><span id="videoTitle">Трансляция</span><span style="cursor:pointer;" onclick="closeVideo()">✕</span></div>
+    <div id="videoContainer"></div>
+    <a id="videoDirectLink" href="#" target="_blank" class="btn btn-primary" style="width:100%; justify-content:center;">↗ Открыть видео напрямую</a>
+  </div>
+</div>
+
+<!-- МОДАЛКА АФИШИ -->
+<div class="modal" id="posterModal">
+  <div class="modal-box" style="max-width: 560px;">
+    <div class="modal-title"><span>Фото расписания турнира</span><span style="cursor:pointer;" onclick="closeModal('posterModal')">✕</span></div>
+    <img id="posterFullImg" src="" style="width:100%; border-radius:8px;">
+  </div>
+</div>
+
+<!-- МОДАЛКА СОЗДАНИЯ ТУРНИРА -->
+<div class="modal" id="newTModal">
+  <div class="modal-box">
+    <div class="modal-title"><span>Новый турнир</span><span style="cursor:pointer;" onclick="closeModal('newTModal')">✕</span></div>
+
+    <div class="form-group" style="background:#162032; padding:10px; border-radius:8px; border:1px solid var(--border);">
+      <label style="color:var(--accent); font-weight:700;">📷 Загрузить фото расписания (по желанию)</label>
+      <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoSelect(event)" style="font-size:12px; margin-top:4px;">
+      <img id="photoPreview" class="preview-img">
+      <div style="margin-top:8px;">
+        <label>Ключ Gemini API (для авто-распознавания с фото)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIzaSy...">
+      </div>
+      <button class="btn btn-primary btn-sm" id="ocrBtn" style="margin-top:8px; width:100%; justify-content:center; display:none;" onclick="recognizePhotoSchedule()">✨ Распознать команды и игры с фото</button>
+      <div id="ocrStatus" style="font-size:11px; color:var(--muted); margin-top:5px;"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Название турнира</label>
+      <input type="text" id="newTName" placeholder="Например: Кубок Приморья">
+    </div>
+    <div class="form-group">
+      <label>Даты и место проведения</label>
+      <input type="text" id="newTDates" placeholder="15–18 января 2027 • Владивосток">
+    </div>
+    <div class="form-group">
+      <label>Команды (каждая с новой строки)</label>
+      <textarea id="newTTeams" rows="4" placeholder="Адмирал 2017&#10;Амур 2017&#10;Лидер 2017"></textarea>
+    </div>
+    <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="createTournament()">Создать турнир</button>
+  </div>
+</div>
+
+<script>
+  var ADMIN_PIN = "13579";
+  var isAdmin = false;
+  var currentTListTab = "active";
+  var activeTournamentId = null;
+  var editingMatchId = null;
+  var uploadedPhotoBase64 = "";
+  var uploadedPhotoMime = "image/jpeg";
+  var parsedMatchesFromOcr = null;
+
+  var defaultData = {
+    tournaments: [
+      {
+        id: "kubok_amura_2026",
+        name: "Кубок Амура",
+        dates: "7–10 декабря 2026 • Хабаровск",
+        archived: false,
+        poster: "",
+        teams: [
+          "Амур 2017 (1)",
+          "Амур 2017 (2)",
+          "Амур 2018",
+          "Лидер 2017",
+          "Драконы",
+          "Полярные волки",
+          "Вулкан",
+          "Адмирал"
+        ],
+        matches: [
+          { id: 1, day: "1-й день • 7 декабря (Пн)", time: "08:00–09:15", field: "Поле № 1 (основное)", a: "Лидер 2017", b: "Драконы", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 2, day: "1-й день • 7 декабря (Пн)", time: "08:15–09:30", field: "Поле № 2 (запасное)", a: "Амур 2018", b: "Вулкан", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 3, day: "1-й день • 7 декабря (Пн)", time: "09:30–10:45", field: "Поле № 1 (основное)", a: "Амур 2017 (2)", b: "Лидер 2017", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 4, day: "1-й день • 7 декабря (Пн)", time: "09:45–11:00", field: "Поле № 2 (запасное)", a: "Амур 2017 (1)", b: "Драконы", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 5, day: "1-й день • 7 декабря (Пн)", time: "11:00–12:15", field: "Поле № 1 (основное)", a: "Полярные волки", b: "Амур 2018", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 6, day: "1-й день • 7 декабря (Пн)", time: "11:15–12:30", field: "Поле № 2 (запасное)", a: "Адмирал", b: "Вулкан", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 7, day: "1-й день • 7 декабря (Пн)", time: "12:30–13:45", field: "Поле № 1 (основное)", a: "Амур 2017 (1)", b: "Амур 2017 (2)", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 8, day: "2-й день • 8 декабря (Вт)", time: "08:00–09:15", field: "Поле № 1 (основное)", a: "Полярные волки", b: "Адмирал", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 9, day: "2-й день • 8 декабря (Вт)", time: "08:15–09:30", field: "Поле № 2 (запасное)", a: "Лидер 2017", b: "Амур 2018", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 10, day: "2-й день • 8 декабря (Вт)", time: "09:30–10:45", field: "Поле № 1 (основное)", a: "Амур 2017 (2)", b: "Вулкан", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 11, day: "2-й день • 8 декабря (Вт)", time: "09:45–11:00", field: "Поле № 2 (запасное)", a: "Амур 2017 (1)", b: "Полярные волки", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 12, day: "2-й день • 8 декабря (Вт)", time: "11:00–12:15", field: "Поле № 1 (основное)", a: "Адмирал", b: "Лидер 2017", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 13, day: "2-й день • 8 декабря (Вт)", time: "12:30–13:45", field: "Поле № 1 (основное)", a: "Амур 2017 (1)", b: "Амур 2018", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 14, day: "2-й день • 8 декабря (Вт)", time: "12:45–14:00", field: "Поле № 2 (запасное)", a: "Амур 2017 (2)", b: "Драконы", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 15, day: "3-й день • 9 декабря (Ср)", time: "08:00–09:15", field: "Поле № 1 (основное)", a: "Адмирал", b: "Драконы", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 16, day: "3-й день • 9 декабря (Ср)", time: "08:15–09:30", field: "Поле № 2 (запасное)", a: "Полярные волки", b: "Амур 2017 (2)", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 17, day: "3-й день • 9 декабря (Ср)", time: "09:30–10:45", field: "Поле № 1 (основное)", a: "Лидер 2017", b: "Вулкан", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 18, day: "3-й день • 9 декабря (Ср)", time: "09:45–11:00", field: "Поле № 2 (запасное)", a: "Амур 2017 (1)", b: "Адмирал", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 19, day: "3-й день • 9 декабря (Ср)", time: "11:00–12:15", field: "Поле № 1 (основное)", a: "Амур 2017 (2)", b: "Амур 2018", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 20, day: "3-й день • 9 декабря (Ср)", time: "11:15–12:30", field: "Поле № 2 (запасное)", a: "Полярные волки", b: "Драконы", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 21, day: "3-й день • 9 декабря (Ср)", time: "12:30–13:45", field: "Поле № 1 (основное)", a: "Амур 2017 (1)", b: "Вулкан", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 22, day: "4-й день • 10 декабря (Чт)", time: "08:00–09:15", field: "Поле № 1 (основное)", a: "Амур 2017 (2)", b: "Адмирал", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 23, day: "4-й день • 10 декабря (Чт)", time: "08:15–09:30", field: "Поле № 2 (запасное)", a: "Драконы", b: "Амур 2018", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 24, day: "4-й день • 10 декабря (Чт)", time: "09:30–10:45", field: "Поле № 1 (основное)", a: "Лидер 2017", b: "Полярные волки", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 25, day: "4-й день • 10 декабря (Чт)", time: "09:45–11:00", field: "Поле № 2 (запасное)", a: "Драконы", b: "Вулкан", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 26, day: "4-й день • 10 декабря (Чт)", time: "11:00–12:15", field: "Поле № 1 (основное)", a: "Амур 2017 (1)", b: "Лидер 2017", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 27, day: "4-й день • 10 декабря (Чт)", time: "12:30–13:45", field: "Поле № 1 (основное)", a: "Амур 2018", b: "Адмирал", sa: null, sb: null, outcome: "none", live: "", replay: "" },
+          { id: 28, day: "4-й день • 10 декабря (Чт)", time: "12:45–14:00", field: "Поле № 2 (запасное)", a: "Вулкан", b: "Полярные волки", sa: null, sb: null, outcome: "none", live: "", replay: "" }
+        ]
+      }
+    ]
+  };
+
+  var appData = JSON.parse(localStorage.getItem("hk_admiral_2017_data_v4")) || defaultData;
+
+  function saveData() {
+    try {
+      localStorage.setItem("hk_admiral_2017_data_v4", JSON.stringify(appData));
+    } catch (e) {
+      alert("Недостаточно памяти браузера для сохранения большого фото.");
+    }
+  }
+
+  function handleAdminAuth() {
+    if (isAdmin) {
+      isAdmin = false;
+      document.getElementById("adminBtn").innerHTML = "🔐 Админ";
+      document.getElementById("adminBtn").classList.remove("btn-success");
+      refreshCurrentView();
+    } else {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinModal").classList.add("open");
+    }
+  }
+
+  function checkPin() {
+    if (document.getElementById("pinInput").value === ADMIN_PIN) {
+      isAdmin = true;
+      closeModal("pinModal");
+      document.getElementById("adminBtn").innerHTML = "🔓 Админ ВКЛ";
+      document.getElementById("adminBtn").classList.add("btn-success");
+      refreshCurrentView();
+    } else {
+      alert("Неверный ПИН-код");
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function switchTList(tab) {
+    currentTListTab = tab;
+    document.getElementById("tabActiveT").className = "t-tab" + (tab === "active" ? " active" : "");
+    document.getElementById("tabArchiveT").className = "t-tab" + (tab === "archive" ? " active" : "");
+    renderTournamentList();
+  }
+
+  function renderTournamentList() {
+    var list = document.getElementById("tournamentList");
+    list.innerHTML = "";
+    document.getElementById("adminCreateBox").style.display = isAdmin ? "block" : "none";
+
+    var filtered = appData.tournaments.filter(function(t) {
+      return currentTListTab === "archive" ? t.archived : !t.archived;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="text-align:center; color:var(--muted); padding:24px;">В этом разделе пока нет турниров</div>';
+      return;
+    }
+
+    filtered.forEach(function(t) {
+      var div = document.createElement("div");
+      div.className = "t-card";
+      var archBtn = isAdmin ? '<button class="btn btn-sm" style="margin-top:10px;" onclick="event.stopPropagation(); toggleArchive(\'' + t.id + '\')">' + (t.archived ? '📤 Вернуть из архива' : '📦 В архив') + '</button>' : '';
+      div.innerHTML = '<div class="t-card-top"><div class="t-name">' + t.name + '</div><span class="badge-club">' + t.teams.length + ' команд</span></div>' +
+                      '<div class="t-meta">' + t.dates + ' • Игр: ' + t.matches.length + '</div>' + archBtn;
+      div.onclick = function() { openTournament(t.id); };
+      list.appendChild(div);
+    });
+  }
+
+  function toggleArchive(id) {
+    var t = appData.tournaments.find(function(x) { return x.id === id; });
+    if (t) {
+      t.archived = !t.archived;
+      saveData();
+      renderTournamentList();
+    }
+  }
+
+  function openNewTournamentModal() {
+    uploadedPhotoBase64 = "";
+    parsedMatchesFromOcr = null;
+    document.getElementById("photoInput").value = "";
+    document.getElementById("photoPreview").style.display = "none";
+    document.getElementById("ocrBtn").style.display = "none";
+    document.getElementById("ocrStatus").innerText = "";
+    document.getElementById("newTName").value = "";
+    document.getElementById("newTDates").value = "";
+    document.getElementById("newTTeams").value = "";
+    document.getElementById("geminiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+    document.getElementById("newTModal").classList.add("open");
+  }
+
+  function handlePhotoSelect(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    uploadedPhotoMime = file.type || "image/jpeg";
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement("canvas");
+        var maxW = 1200;
+        var scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var compressed = canvas.toDataURL("image/jpeg", 0.8);
+        uploadedPhotoBase64 = compressed.split(",")[1];
+        var prev = document.getElementById("photoPreview");
+        prev.src = compressed;
+        prev.style.display = "block";
+        document.getElementById("ocrBtn").style.display = "inline-flex";
+        document.getElementById("ocrStatus").innerText = "Фото загружено. Можно распознать через Gemini или заполнить поля ниже.";
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function recognizePhotoSchedule() {
+    var apiKey = document.getElementById("geminiKeyInput").value.trim();
+    if (!apiKey) {
+      alert("Введите ключ Gemini API для распознавания картинки");
+      return;
+    }
+    if (!uploadedPhotoBase64) {
+      alert("Сначала выберите фото");
+      return;
+    }
+    localStorage.setItem("gemini_api_key", apiKey);
+    var statusEl = document.getElementById("ocrStatus");
+    statusEl.innerText = "⏳ Распознаю команды и расписание с фото...";
+
+    var promptText = 'Распознай расписание хоккейного турнира с картинки. Верни ТОЛЬКО валидный JSON без markdown-обертки со структурой: {"name":"Название турнира","dates":"Даты и город","teams":["Команда 1","Команда 2"],"matches":[{"day":"1-й день","time":"10:00","field":"Поле № 1","a":"Команда 1","b":"Команда 2"}]}. Названия команд в matches должны точно совпадать с массивом teams.';
+
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: promptText },
+            { inline_data: { mime_type: "image/jpeg", data: uploadedPhotoBase64 } }
+          ]
+        }]
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.error) {
+        statusEl.innerText = "❌ Ошибка API: " + res.error.message;
+        return;
+      }
+      var raw = res.candidates[0].content.parts[0].text;
+      raw = raw.replace(/```json/g, "").replace(/```/g, "").trim();
+      var data = JSON.parse(raw);
+      if (data.name) document.getElementById("newTName").value = data.name;
+      if (data.dates) document.getElementById("newTDates").value = data.dates;
+      if (data.teams && data.teams.length) document.getElementById("newTTeams").value = data.teams.join("\n");
+      if (data.matches && data.matches.length) {
+        parsedMatchesFromOcr = data.matches.map(function(m, idx) {
+          return {
+            id: idx + 1,
+            day: m.day || "Игровой день 1",
+            time: m.time || "10:00",
+            field: m.field || "Поле № 1",
+            a: m.a,
+            b: m.b,
+            sa: null,
+            sb: null,
+            outcome: "none",
+            live: "",
+            replay: ""
+          };
+        });
+        statusEl.innerText = "✅ Распознано команд: " + data.teams.length + ", матчей: " + parsedMatchesFromOcr.length + ". Проверьте поля и нажмите «Создать турнир».";
+      } else {
+        statusEl.innerText = "✅ Команды распознаны, матчи будут сгенерированы автоматически.";
+      }
+    })
+    .catch(function(err) {
+      statusEl.innerText = "❌ Не удалось распознать: " + err.message;
+    });
+  }
+
+  function createTournament() {
+    var name = document.getElementById("newTName").value.trim();
+    var dates = document.getElementById("newTDates").value.trim() || "Даты не указаны";
+    var rawTeams = document.getElementById("newTTeams").value.split("\n").map(function(s) { return s.trim(); }).filter(Boolean);
+    if (!name || rawTeams.length < 2) {
+      alert("Введите название и минимум 2 команды");
+      return;
+    }
+    var matches = [];
+    if (parsedMatchesFromOcr && parsedMatchesFromOcr.length > 0) {
+      matches = parsedMatchesFromOcr;
+    } else {
+      var mid = 1;
+      for (var i = 0; i < rawTeams.length; i++) {
+        for (var j = i + 1; j < rawTeams.length; j++) {
+          matches.push({ id: mid++, day: "Игровой день 1", time: "10:00", field: "Поле № 1", a: rawTeams[i], b: rawTeams[j], sa: null, sb: null, outcome: "none", live: "", replay: "" });
+        }
+      }
+    }
+    var posterDataUrl = uploadedPhotoBase64 ? ("data:image/jpeg;base64," + uploadedPhotoBase64) : "";
+    appData.tournaments.unshift({
+      id: "t_" + Date.now(),
+      name: name,
+      dates: dates,
+      archived: false,
+      poster: posterDataUrl,
+      teams: rawTeams,
+      matches: matches
+    });
+    saveData();
+    closeModal("newTModal");
+    renderTournamentList();
+  }
+
+  function openTournament(id) {
+    activeTournamentId = id;
+    var t = getActiveTournament();
+    document.getElementById("currentTName").innerText = t.name;
+    document.getElementById("posterBtn").style.display = t.poster ? "inline-flex" : "none";
+    document.getElementById("screenSelect").classList.remove("active");
+    document.getElementById("screenTournament").classList.add("active");
+    populateFilters(t);
+    switchInnerTab("table");
+  }
+
+  function openPosterModal() {
+    var t = getActiveTournament();
+    if (t && t.poster) {
+      document.getElementById("posterFullImg").src = t.poster;
+      document.getElementById("posterModal").classList.add("open");
+    }
+  }
+
+  function goHome() {
+    activeTournamentId = null;
+    document.getElementById("screenTournament").classList.remove("active");
+    document.getElementById("screenSelect").classList.add("active");
+    renderTournamentList();
+  }
+
+  function getActiveTournament() {
+    return appData.tournaments.find(function(x) { return x.id === activeTournamentId; });
+  }
+
+  function switchInnerTab(tab) {
+    document.getElementById("navTable").className = "nav-tab" + (tab === "table" ? " active" : "");
+    document.getElementById("navSchedule").className = "nav-tab" + (tab === "schedule" ? " active" : "");
+    document.getElementById("viewTable").style.display = tab === "table" ? "block" : "none";
+    document.getElementById("viewSchedule").style.display = tab === "schedule" ? "block" : "none";
+    if (tab === "table") renderStandings();
+    if (tab === "schedule") renderSchedule();
+  }
+
+  function refreshCurrentView() {
+    if (activeTournamentId) {
+      renderStandings();
+      renderSchedule();
+    } else {
+      renderTournamentList();
+    }
+  }
+
+  function calculateStandings(t) {
+    var stats = {};
+    t.teams.forEach(function(team) {
+      stats[team] = { name: team, gp: 0, w: 0, wo: 0, wb: 0, pb: 0, po: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+    });
+
+    t.matches.forEach(function(m) {
+      if (m.outcome === "none" || m.sa === null || m.sb === null) return;
+      var sa = parseInt(m.sa, 10);
+      var sb = parseInt(m.sb, 10);
+      if (!stats[m.a] || !stats[m.b]) return;
+
+      stats[m.a].gp++; stats[m.b].gp++;
+      stats[m.a].gf += sa; stats[m.a].ga += sb;
+      stats[m.b].gf += sb; stats[m.b].ga += sa;
+
+      var aWon = sa > sb;
+      if (m.outcome === "reg") {
+        if (aWon) { stats[m.a].w++; stats[m.a].pts += 2; stats[m.b].l++; }
+        else { stats[m.b].w++; stats[m.b].pts += 2; stats[m.a].l++; }
+      } else if (m.outcome === "ot") {
+        if (aWon) { stats[m.a].wo++; stats[m.a].pts += 2; stats[m.b].po++; stats[m.b].pts += 1; }
+        else { stats[m.b].wo++; stats[m.b].pts += 2; stats[m.a].po++; stats[m.a].pts += 1; }
+      } else if (m.outcome === "so") {
+        if (aWon) { stats[m.a].wb++; stats[m.a].pts += 2; stats[m.b].pb++; stats[m.b].pts += 1; }
+        else { stats[m.b].wb++; stats[m.b].pts += 2; stats[m.a].pb++; stats[m.a].pts += 1; }
+      }
+    });
+
+    return Object.keys(stats).map(function(k) { return stats[k]; }).sort(function(a, b) {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      var diffA = a.gf - a.ga;
+      var diffB = b.gf - b.ga;
+      if (diffB !== diffA) return diffB - diffA;
+      return b.gf - a.gf;
+    });
+  }
+
+  function renderStandings() {
+    var t = getActiveTournament();
+    var rows = calculateStandings(t);
+    var tbody = document.getElementById("standingsBody");
+    tbody.innerHTML = "";
+    rows.forEach(function(r, idx) {
+      var diff = r.gf - r.ga;
+      var diffStr = diff > 0 ? "+" + diff : diff;
+      var tr = document.createElement("tr");
+      var safeTeam = r.name.replace(/'/g, "\\'");
+      tr.innerHTML = '<td>' + (idx + 1) + '</td>' +
+                     '<td class="left"><span class="team-link" onclick="jumpToTeamSchedule(\'' + safeTeam + '\')">' + r.name + '</span></td>' +
+                     '<td>' + r.gp + '</td>' +
+                     '<td>' + r.w + '</td>' +
+                     '<td>' + r.wo + '</td>' +
+                     '<td>' + r.wb + '</td>' +
+                     '<td>' + r.pb + '</td>' +
+                     '<td>' + r.po + '</td>' +
+                     '<td>' + r.l + '</td>' +
+                     '<td>' + r.gf + '–' + r.ga + '</td>' +
+                     '<td>' + diffStr + '</td>' +
+                     '<td class="pts-cell">' + r.pts + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function jumpToTeamSchedule(teamName) {
+    document.getElementById("filterDay").value = "all";
+    document.getElementById("filterTeam").value = teamName;
+    switchInnerTab("schedule");
+  }
+
+  function copyTableText() {
+    var t = getActiveTournament();
+    var rows = calculateStandings(t);
+    var lines = ["🏒 " + t.name + " — Турнирная таблица", ""];
+    rows.forEach(function(r, i) {
+      lines.push((i + 1) + ". " + r.name + " — " + r.pts + " очк. (И:" + r.gp + ", В:" + r.w + ", Ш:" + r.gf + "-" + r.ga + ")");
+    });
+    var text = lines.join("\n");
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function() { alert("Таблица скопирована в буфер обмена!"); });
+    } else {
+      prompt("Скопируйте таблицу:", text);
+    }
+  }
+
+  function populateFilters(t) {
+    var daySel = document.getElementById("filterDay");
+    var teamSel = document.getElementById("filterTeam");
+    daySel.innerHTML = '<option value="all">Все дни</option>';
+    teamSel.innerHTML = '<option value="all">Все команды</option>';
+
+    var days = [];
+    t.matches.forEach(function(m) { if (days.indexOf(m.day) === -1) days.push(m.day); });
+    days.forEach(function(d) { daySel.innerHTML += '<option value="' + d + '">' + d + '</option>'; });
+    t.teams.forEach(function(tm) { teamSel.innerHTML += '<option value="' + tm + '">' + tm + '</option>'; });
+  }
+
+  function renderSchedule() {
+    var t = getActiveTournament();
+    var fDay = document.getElementById("filterDay").value;
+    var fTeam = document.getElementById("filterTeam").value;
+    var list = document.getElementById("scheduleList");
+    list.innerHTML = "";
+
+    var filtered = t.matches.filter(function(m) {
+      var okDay = (fDay === "all" || m.day === fDay);
+      var okTeam = (fTeam === "all" || m.a === fTeam || m.b === fTeam);
+      return okDay && okTeam;
+    });
+
+    var lastDay = "";
+    filtered.forEach(function(m) {
+      if (m.day !== lastDay) {
+        lastDay = m.day;
+        var dh = document.createElement("div");
+        dh.className = "day-header";
+        dh.innerText = m.day;
+        list.appendChild(dh);
+      }
+
+      var isDone = m.outcome !== "none" && m.sa !== null && m.sb !== null;
+      var suffix = m.outcome === "ot" ? " ОТ" : (m.outcome === "so" ? " Б" : "");
+      var scoreText = isDone ? (m.sa + " : " + m.sb + suffix) : "— : —";
+
+      var btns = "";
+      if (m.live) btns += '<button class="btn btn-danger btn-sm" onclick="openVideo(\'Прямой эфир: ' + m.a.replace(/'/g, "") + ' — ' + m.b.replace(/'/g, "") + '\', \'' + m.live.replace(/'/g, "") + '\')">🔴 Эфир</button> ';
+      if (m.replay) btns += '<button class="btn btn-primary btn-sm" onclick="openVideo(\'Запись: ' + m.a.replace(/'/g, "") + ' — ' + m.b.replace(/'/g, "") + '\', \'' + m.replay.replace(/'/g, "") + '\')">▶️ Запись</button>';
+      var adminEdit = isAdmin ? '<button class="btn btn-sm" onclick="openEditMatch(' + m.id + ')">✏️ Изменить</button>' : '';
+
+      var card = document.createElement("div");
+      card.className = "match-card";
+      card.innerHTML = '<div class="match-top"><span>🕒 ' + m.time + '</span><span class="field-badge">' + m.field + '</span></div>' +
+                       '<div class="match-teams"><div class="m-team">' + m.a + '</div><div class="m-score ' + (isDone ? 'done' : '') + '">' + scoreText + '</div><div class="m-team right">' + m.b + '</div></div>' +
+                       ((btns || adminEdit) ? '<div class="m-actions"><div>' + btns + '</div><div>' + adminEdit + '</div></div>' : '');
+      list.appendChild(card);
+    });
+  }
+
+  function openEditMatch(matchId) {
+    var t = getActiveTournament();
+    var m = t.matches.find(function(x) { return x.id === matchId; });
+    if (!m) return;
+    editingMatchId = matchId;
+    document.getElementById("editMatchTitle").innerText = m.a + " — " + m.b;
+    document.getElementById("editScoreA").value = m.sa !== null ? m.sa : "";
+    document.getElementById("editScoreB").value = m.sb !== null ? m.sb : "";
+    document.getElementById("editOutcome").value = m.outcome || "none";
+    document.getElementById("editLiveUrl").value = m.live || "";
+    document.getElementById("editReplayUrl").value = m.replay || "";
+    document.getElementById("editMatchModal").classList.add("open");
+  }
+
+  function saveMatchEdit() {
+    var t = getActiveTournament();
+    var m = t.matches.find(function(x) { return x.id === editingMatchId; });
+    if (!m) return;
+    var saVal = document.getElementById("editScoreA").value;
+    var sbVal = document.getElementById("editScoreB").value;
+    m.sa = saVal === "" ? null : parseInt(saVal, 10);
+    m.sb = sbVal === "" ? null : parseInt(sbVal, 10);
+    m.outcome = document.getElementById("editOutcome").value;
+    if (m.sa !== null && m.sb !== null && m.outcome === "none") m.outcome = "reg";
+    m.live = document.getElementById("editLiveUrl").value.trim();
+    m.replay = document.getElementById("editReplayUrl").value.trim();
+    saveData();
+    closeModal("editMatchModal");
+    renderSchedule();
+  }
+
+  function parseVideoEmbed(rawInput) {
+    var input = rawInput.trim();
+    if (input.indexOf("<iframe") !== -1) {
+      var srcMatch = input.match(/src=["']([^"']+)["']/i);
+      if (srcMatch && srcMatch[1]) input = srcMatch[1];
+    }
+    if (/\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(input)) {
+      return { type: "video", src: input };
+    }
+    var ytMatch = input.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch && ytMatch[1]) {
+      return { type: "iframe", src: "https://www.youtube.com/embed/" + ytMatch[1] + "?autoplay=1&rel=0" };
+    }
+    var vkMatch = input.match(/video(-?\d+)_(\d+)/);
+    if (vkMatch) {
+      return { type: "iframe", src: "https://vk.com/video_ext.php?oid=" + vkMatch[1] + "&id=" + vkMatch[2] + "&hd=2&autoplay=1" };
+    }
+    var rtMatch = input.match(/rutube\.ru\/(?:video|play\/embed)\/([a-zA-Z0-9]+)/);
+    if (rtMatch && rtMatch[1]) {
+      return { type: "iframe", src: "https://rutube.ru/play/embed/" + rtMatch[1] };
+    }
+    return { type: "iframe", src: input };
+  }
+
+  function openVideo(title, url) {
+    document.getElementById("videoTitle").innerText = title;
+    document.getElementById("videoDirectLink").href = url;
+    var container = document.getElementById("videoContainer");
+    var parsed = parseVideoEmbed(url);
+    if (parsed.type === "video") {
+      container.innerHTML = '<video class="video-frame" src="' + parsed.src + '" controls autoplay playsinline></video>';
+    } else {
+      container.innerHTML = '<iframe class="video-frame" src="' + parsed.src + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    }
+    document.getElementById("videoModal").classList.add("open");
+  }
+
+  function closeVideo() {
+    document.getElementById("videoContainer").innerHTML = "";
+    closeModal("videoModal");
+  }
+
+  renderTournamentList();
+</script>
+</body>
+</html>
